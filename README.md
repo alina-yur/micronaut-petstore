@@ -1,93 +1,78 @@
-## Micronaut 4.9.1 Documentation
+# Micronaut Petstore Vector Search
 
-- [User Guide](https://docs.micronaut.io/4.9.1/guide/index.html)
-- [API Reference](https://docs.micronaut.io/4.9.1/api/index.html)
-- [Configuration Reference](https://docs.micronaut.io/4.9.1/guide/configurationreference.html)
-- [Micronaut Guides](https://guides.micronaut.io/index.html)
----
+A native-ready pet-store application built with Micronaut 5, Oracle Database vector search, and OpenAI embeddings. It includes a responsive browser UI, typed HTTP endpoints, compile-time Micronaut Data repositories, Flyway migrations, catalog seeding, health checks, and GraalVM Native Image packaging.
 
-- [Micronaut Maven Plugin documentation](https://micronaut-projects.github.io/micronaut-maven-plugin/latest/)
-## Feature serialization-jackson documentation
+The older sample was rebuilt rather than directly ported from `oracle-database-vector-search`: the product/search behavior is retained, while the application follows Micronaut's compile-time DI, configuration, serialization, HTTP client, validation, Data JDBC, and AOT conventions.
 
-- [Micronaut Serialization Jackson Core documentation](https://micronaut-projects.github.io/micronaut-serialization/latest/guide/)
+## Run the UI in preview mode
 
+Preview mode requires no database or API key and displays a representative catalog:
 
-## Feature test-resources documentation
+```bash
+./mvnw mn:run
+```
 
-- [Micronaut Test Resources documentation](https://micronaut-projects.github.io/micronaut-test-resources/latest/guide/)
+Open <http://localhost:8080>. Live semantic search stays disabled until Oracle and the embedding provider are configured.
 
+## Run with Oracle vector search
 
-## Feature validation documentation
+Requirements:
 
-- [Micronaut Validation documentation](https://micronaut-projects.github.io/micronaut-validation/latest/guide/)
+- GraalVM JDK 25 for the current Micronaut 5 baseline
+- Oracle Database with the `VECTOR` type and vector indexes (Oracle Database 23ai or newer)
+- An OpenAI API key with access to `text-embedding-3-small`
 
+Set the connection and enable the database-backed beans:
 
-## Feature micronaut-aot documentation
+```bash
+export PETSTORE_DATABASE_ENABLED=true
+export ORACLE_JDBC_URL='jdbc:oracle:thin:@your-service-name?TNS_ADMIN=/path/to/wallet'
+export DB_USERNAME='ADMIN'
+export DB_PASSWORD='your-password'
+export OPENAI_API_KEY='your-api-key'
+./mvnw mn:run
+```
 
-- [Micronaut AOT documentation](https://micronaut-projects.github.io/micronaut-aot/latest/guide/)
+For a non-wallet connection, use the appropriate Oracle Thin JDBC URL. `OPENAI_BASE_URL` and `OPENAI_EMBEDDING_MODEL` are optional overrides.
 
+On the first database-backed start, Flyway creates the `products` table and its cosine HNSW index. The seeder embeds and inserts 22 products. Set `PETSTORE_SEED_ENABLED=false` when managing catalog data separately. The Oracle user needs permission to create tables and vector indexes; an HNSW index also requires an adequately sized vector pool.
 
-## Feature annotation-api documentation
+## HTTP surface
 
-- [https://jakarta.ee/specifications/annotations/](https://jakarta.ee/specifications/annotations/)
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/` | Responsive pet-store UI |
+| `GET` | `/api/status` | Database and semantic-search readiness |
+| `GET` | `/api/products` | Catalog (database mode) |
+| `GET` | `/api/products/{id}` | Product detail (database mode) |
+| `GET` | `/api/search?q=...` | Natural-language vector search (database mode) |
+| `GET` | `/health` | Micronaut health endpoint |
 
+Search combines query embeddings and Oracle cosine-nearest-neighbor queries. Lightweight intent extraction adds pet/category filters and progressively relaxes them when a narrow query has no result.
 
-## Feature data-jdbc documentation
+## Test and package
 
-- [Micronaut Data JDBC documentation](https://micronaut-projects.github.io/micronaut-data/latest/guide/index.html#jdbc)
+```bash
+./mvnw test
+./mvnw package
+java -jar target/micronaut-petstore-1.0.0.jar
+```
 
+Build and run the native executable:
 
-## Feature flyway documentation
+```bash
+./mvnw package -Dpackaging=native-image
+./target/micronaut-petstore
+```
 
-- [Micronaut Flyway Database Migration documentation](https://micronaut-projects.github.io/micronaut-flyway/latest/guide/index.html)
+Runtime environment variables are read when either artifact starts, so the same binary can run in preview mode or against Oracle.
 
-- [https://flywaydb.org/](https://flywaydb.org/)
+## Project layout
 
+- `src/main/java/com/example/catalog` — Oracle entity, repository, catalog API, and seed data
+- `src/main/java/com/example/embedding` — typed embedding HTTP client and vector conversion
+- `src/main/java/com/example/search` — intent-aware semantic search
+- `src/main/resources/db/migration` — Oracle DDL and HNSW vector index
+- `src/main/resources/public` — dependency-free responsive UI
 
-## Feature maven-enforcer-plugin documentation
-
-- [https://maven.apache.org/enforcer/maven-enforcer-plugin/](https://maven.apache.org/enforcer/maven-enforcer-plugin/)
-
-
-## Feature views-thymeleaf documentation
-
-- [Micronaut Thymeleaf Views documentation](https://micronaut-projects.github.io/micronaut-views/latest/guide/index.html#thymeleaf)
-
-- [https://www.thymeleaf.org/](https://www.thymeleaf.org/)
-
-
-## Feature jdbc-hikari documentation
-
-- [Micronaut Hikari JDBC Connection Pool documentation](https://micronaut-projects.github.io/micronaut-sql/latest/guide/index.html#jdbc)
-
-
-
-
-
-Manual config
-
-# Application Configuration
-micronaut.application.name=micronaut-petstore
-
-# Thymeleaf configuration
-micronaut.views.thymeleaf.enabled=true
-micronaut.views.thymeleaf.cache=false
-
-# Disable Test Resources
-micronaut.test.resources.enabled=false
-
-# Database configuration
-datasources.default.dialect=MYSQL
-datasources.default.db-type=mysql
-datasources.default.driver-class-name=com.mysql.cj.jdbc.Driver
-datasources.default.url=jdbc:mysql://localhost:3306/petstore_db
-datasources.default.username=petstore_user
-datasources.default.password=password
-
-# Flyway migration
-flyway.datasources.default.enabled=true
-
-
-
-
-
+Configuration lives in `src/main/resources/application.properties`. No credentials are committed.

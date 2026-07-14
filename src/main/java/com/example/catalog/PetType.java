@@ -1,4 +1,4 @@
-package com.example;
+package com.example.catalog;
 
 import io.micronaut.serde.annotation.Serdeable;
 
