@@ -1,0 +1,7 @@
+[
+  {
+    "name": "dev.langchain4j.model.openai.internal.embedding.OpenAiEmbeddingDeserializer",
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  }
+]

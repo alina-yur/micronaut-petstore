@@ -16,6 +16,7 @@
     </a>
     <nav aria-label="Main navigation">
       <a href="#catalog">Catalog</a>
+      <a href="#order-desk">Order desk</a>
       <a href="#technology">Technology</a>
       <span class="status-pill" id="status-pill">Checking services</span>
     </nav>
@@ -76,6 +77,38 @@
       <div id="results-grid" class="product-grid" aria-live="polite" aria-busy="true"></div>
     </section>
 
+    <section class="order-desk" id="order-desk">
+      <header class="section-header">
+        <div>
+          <p class="eyebrow">One atomic checkout</p>
+          <h2>Transactional order desk</h2>
+        </div>
+        <p class="results-summary">Oracle row locks · idempotent retries · database pricing</p>
+      </header>
+      <div class="order-layout">
+        <div class="cart-panel">
+          <h3>Your order</h3>
+          <div id="cart-items" class="cart-items" aria-live="polite"></div>
+          <div class="cart-total"><span>Database quote</span><strong id="cart-total">$0.00</strong></div>
+          <p id="cart-message" class="cart-message">Add products from the catalog to begin.</p>
+        </div>
+        <form id="order-form" class="checkout-form">
+          <div class="field-row">
+            <label>Name<input name="name" maxlength="120" autocomplete="name" required></label>
+            <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+          </div>
+          <label>Delivery address<input name="address" maxlength="500" autocomplete="street-address" required></label>
+          <div class="field-row coordinates">
+            <label>Latitude <small>optional, ready for nearby drivers</small><input name="latitude" type="number" min="-90" max="90" step="0.000001"></label>
+            <label>Longitude <small>optional</small><input name="longitude" type="number" min="-180" max="180" step="0.000001"></label>
+          </div>
+          <label class="confirm-row"><input name="confirmed" type="checkbox" required><span>I confirm this order and its current database-priced total.</span></label>
+          <button id="place-order" type="submit" disabled>Place atomic order <span aria-hidden="true">→</span></button>
+          <div id="order-result" class="order-result" hidden></div>
+        </form>
+      </div>
+    </section>
+
     <section class="technology" id="technology">
       <div>
         <p class="eyebrow">One converged database</p>
@@ -84,7 +117,7 @@
       <div class="tech-points">
         <article><span>01</span><h3>Embed</h3><p>OpenAI turns each product and search phrase into a compact numerical representation.</p></article>
         <article><span>02</span><h3>Store</h3><p>Oracle keeps product facts and <code>VECTOR(1536, FLOAT32)</code> values together.</p></article>
-        <article><span>03</span><h3>Retrieve</h3><p>Micronaut Data combines typed filters with cosine-distance ranking at compile time.</p></article>
+        <article><span>03</span><h3>Transact</h3><p>Oracle locks inventory, prices from trusted rows, and commits each confirmed order exactly once.</p></article>
       </div>
     </section>
   </main>

@@ -1,0 +1,38 @@
+otelcol.receiver.otlp "petstore" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.batch.petstore.input]
+    logs   = [otelcol.processor.batch.petstore.input]
+  }
+}
+
+otelcol.processor.batch "petstore" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+    logs   = [otelcol.exporter.loki.petstore.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
+
+otelcol.exporter.loki "petstore" {
+  forward_to = [loki.write.petstore.receiver]
+}
+
+loki.write "petstore" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

@@ -3,6 +3,17 @@ Thumbs.db
 .gradle
 build/
 target/
+.env
+.env.*
+!.env.example
+wallet/
+oracle-wallet/
+*.pem
+*.key
+*.p12
+*.jks
+tnsnames.ora
+sqlnet.ora
 out/
 .micronaut/
 .idea
@@ -13,3 +24,4 @@ out/
 .settings
 .classpath
 .factorypath
+HANDOFF.md
