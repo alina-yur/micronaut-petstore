@@ -1,0 +1,27 @@
+name: micronaut-petstore
+
+services:
+  database:
+    image: docker.io/gvenzl/oracle-free:23
+    container_name: micronaut-petstore-oracle
+    environment:
+      ORACLE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+      APP_USER: PETSTORE
+      APP_USER_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+    ports:
+      - "${ORACLE_LOCAL_PORT:-1521}:1521"
+    shm_size: 1g
+    volumes:
+      - petstore-oradata:/opt/oracle/oradata
+      - ./ops/oracle/init/01-vector-memory.sql:/container-entrypoint-initdb.d/01-vector-memory.sql:ro,Z
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 5m
+    restart: unless-stopped
+
+volumes:
+  petstore-oradata:
+    name: micronaut-petstore-oradata

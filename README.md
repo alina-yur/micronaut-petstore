@@ -4,36 +4,54 @@ A native-ready pet-store application built with Micronaut 5, Oracle Database vec
 
 The older sample was rebuilt rather than directly ported from `oracle-database-vector-search`: the product/search behavior is retained, while the application follows Micronaut's compile-time DI, configuration, serialization, HTTP client, validation, Data JDBC, and AOT conventions.
 
-## Run the UI in preview mode
-
-Preview mode requires no database or API key and displays a representative catalog:
-
-```bash
-./mvnw mn:run
-```
-
-Open <http://localhost:8080>. Live semantic search stays disabled until Oracle and the embedding provider are configured.
-
 ## Run with Oracle vector search
+
+For the shared-credentials ADB/local fallback design and conference checklist,
+see [readme-db.md](readme-db.md).
 
 Requirements:
 
 - GraalVM JDK 25 for the current Micronaut 5 baseline
+- Podman with a Compose provider; macOS also requires a running Podman machine
 - Oracle Database with the `VECTOR` type and vector indexes (Oracle Database 23ai or newer)
 - An OpenAI API key with access to `text-embedding-3-small`
 
-Set the connection and enable the database-backed beans:
+The application starts in database-backed mode, connects to ADB by default,
+and uses the isolated `PETSTORE` schema:
 
 ```bash
-export PETSTORE_DATABASE_ENABLED=true
-export ORACLE_JDBC_URL='jdbc:oracle:thin:@your-service-name?TNS_ADMIN=/path/to/wallet'
-export DB_USERNAME='ADMIN'
-export DB_PASSWORD='your-password'
-export OPENAI_API_KEY='your-api-key'
-./mvnw mn:run
+export ORACLE_JDBC_URL='jdbc:oracle:thin:@your-adb-connection'
+export DB_PASSWORD='your-petstore-password'
+export OPENAI_API_KEY='your-openai-key'
+./target/micronaut-petstore
 ```
 
-For a non-wallet connection, use the appropriate Oracle Thin JDBC URL. `OPENAI_BASE_URL` and `OPENAI_EMBEDDING_MODEL` are optional overrides.
+`DB_USERNAME` defaults to `PETSTORE`.
+
+### Switch to a local Oracle database
+
+Start the included persistent `gvenzl/oracle-free` container and activate
+Micronaut's embedded `local` configuration:
+
+```bash
+export DB_PASSWORD='your-petstore-password'
+export OPENAI_API_KEY='your-openai-key'
+podman compose up -d
+until podman healthcheck run micronaut-petstore-oracle; do sleep 5; done
+MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
+```
+
+The container creates `PETSTORE` with the current `DB_PASSWORD`, persists its
+data, and exposes `FREEPDB1` at `localhost:1521`. Local mode ignores the ADB
+URL, so no variables need to be unset when switching.
+
+### Run the UI without a database
+
+The browser preview catalog remains available only when explicitly requested:
+
+```bash
+PETSTORE_DATABASE_ENABLED=false ./mvnw mn:run
+```
 
 On the first database-backed start, Flyway creates the `products` table and its cosine HNSW index. The seeder embeds and inserts 22 products. Set `PETSTORE_SEED_ENABLED=false` when managing catalog data separately. The Oracle user needs permission to create tables and vector indexes; an HNSW index also requires an adequately sized vector pool.
 
@@ -65,7 +83,11 @@ Build and run the native executable:
 ./target/micronaut-petstore
 ```
 
-Runtime environment variables are read when either artifact starts, so the same binary can run in preview mode or against Oracle.
+Native executables are specific to their operating system and CPU architecture;
+build once on each target platform. The JAR is portable across Linux and macOS
+when a compatible JDK is installed.
+
+Runtime environment variables are read when either artifact starts, so the same binary can run against ADB, a local Oracle database, or explicit preview mode.
 
 ## Project layout
 
