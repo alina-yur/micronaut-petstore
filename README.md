@@ -38,12 +38,18 @@ export DB_PASSWORD='your-petstore-password'
 export OPENAI_API_KEY='your-openai-key'
 podman compose up -d
 until [ "$(podman inspect --format '{{.State.Health.Status}}' micronaut-petstore-oracle)" = healthy ]; do sleep 5; done
-MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
+env -u DATASOURCES_DEFAULT_URL \
+    -u DATASOURCES_DEFAULT_USERNAME \
+    -u DATASOURCES_DEFAULT_PASSWORD \
+    -u ORACLE_JDBC_URL \
+    MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
 ```
 
 The container creates `PETSTORE` with the current `DB_PASSWORD`, persists its
-data, and exposes `FREEPDB1` at `localhost:1521`. Local mode ignores the ADB
-URL, so no variables need to be unset when switching.
+data, and exposes `FREEPDB1` at `localhost:1521`. Micronaut-native
+`DATASOURCES_DEFAULT_*` environment variables have higher precedence than
+profile configuration, so the command explicitly removes ambient ADB
+overrides for the local process.
 
 ### Run the UI without a database
 

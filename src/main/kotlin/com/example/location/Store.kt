@@ -39,7 +39,9 @@ interface StoreRepository : CrudRepository<Store, Long> {
 
 @Requires(property = "petstore.database.enabled", value = "true")
 @JdbcRepository(dialect = Dialect.ORACLE)
-interface StoreInventoryRepository : CrudRepository<StoreInventory, Long>
+interface StoreInventoryRepository : CrudRepository<StoreInventory, Long> {
+    fun existsByStoreIdAndProductId(storeId: Long, productId: Long): Boolean
+}
 
 @Serdeable
 data class StoreRecommendation(val name: String, val address: String, val distanceKm: Double)

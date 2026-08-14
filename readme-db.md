@@ -7,7 +7,11 @@ The same platform-specific executable supports two database targets:
 ./target/micronaut-petstore
 
 # Local Oracle fallback
-MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
+env -u DATASOURCES_DEFAULT_URL \
+    -u DATASOURCES_DEFAULT_USERNAME \
+    -u DATASOURCES_DEFAULT_PASSWORD \
+    -u ORACLE_JDBC_URL \
+    MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
 ```
 
 Both targets use an isolated Oracle user/schema named `PETSTORE`. They may use
@@ -69,11 +73,16 @@ Then run the same executable with the local profile:
 
 ```bash
 export OPENAI_API_KEY='your-openai-key'
-MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
+env -u DATASOURCES_DEFAULT_URL \
+    -u DATASOURCES_DEFAULT_USERNAME \
+    -u DATASOURCES_DEFAULT_PASSWORD \
+    -u ORACLE_JDBC_URL \
+    MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
 ```
 
-Local mode connects to `jdbc:oracle:thin:@localhost:1521/FREEPDB1` and ignores
-generic datasource and ADB connection variables.
+Local mode connects to `jdbc:oracle:thin:@localhost:1521/FREEPDB1`. The launch
+command removes generic datasource and ADB variables because environment
+properties take precedence over Micronaut profile files.
 
 The first application start runs Flyway migrations and seeds the catalog.
 Seeding and semantic searches require `OPENAI_API_KEY` and network access.

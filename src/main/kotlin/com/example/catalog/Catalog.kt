@@ -3,6 +3,7 @@ package com.example.catalog
 import com.example.embedding.EmbeddingService
 import io.micronaut.context.annotation.Requires
 import io.micronaut.context.event.StartupEvent
+import io.micronaut.core.annotation.Order
 import io.micronaut.core.annotation.Nullable
 import io.micronaut.data.annotation.DateCreated
 import io.micronaut.data.annotation.DateUpdated
@@ -87,6 +88,7 @@ class CatalogController(private val catalog: CatalogService) {
 @Requires(property = "petstore.seed.enabled", value = "true")
 class CatalogSeeder(private val products: ProductRepository, private val embeddings: EmbeddingService) {
     @EventListener
+    @Order(0)
     fun seed(@Suppress("UNUSED_PARAMETER") event: StartupEvent) {
         if (products.count() != 0L) return
         val seeds = catalog()
@@ -109,11 +111,17 @@ class CatalogSeeder(private val products: ProductRepository, private val embeddi
         Seed("CAT-TOY-001", "Silent Laser Pointer for Kittens", "A quiet rechargeable laser toy for curious indoor cats.", "8.00", 37, PetType.CAT, ProductType.TOY),
         Seed("CAT-GROOM-001", "Long-Hair Cat Brush", "A soft slicker brush that detangles long cat coats.", "11.00", 19, PetType.CAT, ProductType.GROOMING),
         Seed("CAT-FOOD-001", "Gourmet Tuna Souffle", "A tender tuna wet-food recipe for discerning adult cats.", "18.00", 24, PetType.CAT, ProductType.FOOD),
+        Seed("CAT-FOOD-002", "Chicken Soup for Senior Cats", "Hydrating chicken recipe with a soft texture for older cats.", "12.00", 16, PetType.CAT, ProductType.FOOD),
         Seed("CAT-TOY-002", "Catnip Mouse Toy", "A refillable catnip mouse for stalking and pouncing games.", "7.00", 42, PetType.CAT, ProductType.TOY),
+        Seed("CAT-HEALTH-001", "Urinary Support Chews", "Chicken-flavored urinary tract support for adult cats.", "14.00", 20, PetType.CAT, ProductType.HEALTH),
         Seed("CAT-HOME-001", "Indoor Window Perch", "A padded suction-mounted window bed for indoor cats.", "32.00", 9, PetType.CAT, ProductType.HABITAT),
         Seed("FISH-HOME-001", "Starter Aquarium", "A compact glass tank for small freshwater fish.", "48.00", 8, PetType.FISH, ProductType.HABITAT),
         Seed("FISH-FOOD-001", "Tropical Community Flakes", "Balanced floating flakes for tropical community fish.", "6.00", 50, PetType.FISH, ProductType.FOOD),
+        Seed("FISH-HEALTH-001", "Freshwater Conditioner", "Tap-water conditioner that protects freshwater fish.", "11.00", 26, PetType.FISH, ProductType.HEALTH),
+        Seed("FISH-HOME-002", "Quiet Bubble Filter", "A low-noise filter for small and medium fish tanks.", "22.00", 17, PetType.FISH, ProductType.HABITAT),
         Seed("RABBIT-FOOD-001", "Timothy Hay Bites", "High-fiber hay treats for rabbits and bunnies.", "8.00", 34, PetType.RABBIT, ProductType.FOOD),
+        Seed("RABBIT-HOME-001", "Woven Grass Hideaway", "An edible woven shelter for resting rabbits.", "25.00", 11, PetType.RABBIT, ProductType.HABITAT),
         Seed("HAMSTER-TOY-001", "Silent Exercise Wheel", "A stable quiet wheel for nighttime hamster exercise.", "19.00", 15, PetType.HAMSTER, ProductType.TOY),
+        Seed("HAMSTER-HOME-001", "Paper Nesting Habitat", "Dust-free paper bedding for burrowing hamsters.", "10.00", 40, PetType.HAMSTER, ProductType.HABITAT),
     )
 }
