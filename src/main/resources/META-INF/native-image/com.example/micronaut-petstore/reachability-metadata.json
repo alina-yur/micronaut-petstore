@@ -1,0 +1,32 @@
+{
+  "reflection": [
+    {
+      "type": "com.sun.management.OperatingSystemMXBean",
+      "methods": [
+        {
+          "name": "getCpuLoad",
+          "parameterTypes": []
+        },
+        {
+          "name": "getProcessCpuLoad",
+          "parameterTypes": []
+        },
+        {
+          "name": "getProcessCpuTime",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.flywaydb.core.internal.exception.sqlExceptions.FlywaySqlNoDriversForInteractiveAuthException",
+      "methods": [
+        {
+          "name": "isFlywaySpecificVersionOf",
+          "parameterTypes": [
+            "java.sql.SQLException"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,14 +1,21 @@
 <configuration>
-
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
-        <!-- encoders are assigned the type
-             ch.qos.logback.classic.encoder.PatternLayoutEncoder by default -->
         <encoder>
-            <pattern>%cyan(%d{HH:mm:ss.SSS}) %gray([%thread]) %highlight(%-5level) %magenta(%logger{36}) - %msg%n</pattern>
+            <pattern>%date{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} level=%level service=micronaut-petstore trace_id=%X{trace_id:-none} span_id=%X{span_id:-none} logger=%logger{36} message="%replace(%msg){'([\r\n])',' '}"%n</pattern>
         </encoder>
     </appender>
 
-    <root level="info">
-        <appender-ref ref="STDOUT" />
+    <!-- Micronaut installs its OpenTelemetry bean after startup. With the exporter set to "none"
+         this is inert; set OTEL_LOGS_EXPORTER=otlp to send correlated logs to Alloy/Loki. -->
+    <appender name="OTEL" class="io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender">
+        <captureExperimentalAttributes>false</captureExperimentalAttributes>
+        <captureKeyValuePairAttributes>true</captureKeyValuePairAttributes>
+        <captureMarkerAttribute>true</captureMarkerAttribute>
+        <captureMdcAttributes>*</captureMdcAttributes>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="OTEL"/>
     </root>
 </configuration>
