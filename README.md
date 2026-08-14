@@ -37,7 +37,7 @@ Micronaut's embedded `local` configuration:
 export DB_PASSWORD='your-petstore-password'
 export OPENAI_API_KEY='your-openai-key'
 podman compose up -d
-until podman healthcheck run micronaut-petstore-oracle; do sleep 5; done
+until [ "$(podman inspect --format '{{.State.Health.Status}}' micronaut-petstore-oracle)" = healthy ]; do sleep 5; done
 MICRONAUT_ENVIRONMENTS=local ./target/micronaut-petstore
 ```
 

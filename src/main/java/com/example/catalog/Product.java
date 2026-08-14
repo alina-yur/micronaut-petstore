@@ -16,7 +16,7 @@ import java.time.Instant;
 
 @MappedEntity("products")
 public record Product(
-        @Id @GeneratedValue @Nullable Long id,
+        @Id @GeneratedValue(GeneratedValue.Type.IDENTITY) @Nullable Long id,
         String sku,
         String name,
         String description,

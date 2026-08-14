@@ -2,6 +2,8 @@ package com.example.search;
 
 import com.example.catalog.ProductResponse;
 import io.micronaut.context.annotation.Requires;
+import io.micronaut.scheduling.TaskExecutors;
+import io.micronaut.scheduling.annotation.ExecuteOn;
 import io.micronaut.http.annotation.Controller;
 import io.micronaut.http.annotation.Get;
 import io.micronaut.http.annotation.QueryValue;
@@ -24,6 +26,7 @@ public class SearchController {
     }
 
     @Get
+    @ExecuteOn(TaskExecutors.BLOCKING)
     @Operation(summary = "Search products by natural-language meaning")
     public List<ProductResponse> search(
             @QueryValue @NotBlank @Size(max = 300) String q) {

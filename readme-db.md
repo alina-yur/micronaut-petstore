@@ -62,7 +62,7 @@ and wait for Oracle:
 ```bash
 export DB_PASSWORD='your-petstore-password'
 podman compose up -d
-until podman healthcheck run micronaut-petstore-oracle; do sleep 5; done
+until [ "$(podman inspect --format '{{.State.Health.Status}}' micronaut-petstore-oracle)" = healthy ]; do sleep 5; done
 ```
 
 Then run the same executable with the local profile:
@@ -90,7 +90,7 @@ podman compose logs -f database
 # Stop and restart without losing data
 podman compose stop
 podman compose start
-until podman healthcheck run micronaut-petstore-oracle; do sleep 5; done
+until [ "$(podman inspect --format '{{.State.Health.Status}}' micronaut-petstore-oracle)" = healthy ]; do sleep 5; done
 
 # Remove the container while preserving data
 podman compose down
@@ -101,7 +101,7 @@ To delete all local database data and initialize a clean `PETSTORE` schema:
 ```bash
 podman compose down --volumes
 podman compose up -d
-until podman healthcheck run micronaut-petstore-oracle; do sleep 5; done
+until [ "$(podman inspect --format '{{.State.Health.Status}}' micronaut-petstore-oracle)" = healthy ]; do sleep 5; done
 ```
 
 ## Verify
